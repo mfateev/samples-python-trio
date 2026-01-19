@@ -1,0 +1,68 @@
+[project]
+name = "temporalio-trio-samples"
+version = "0.1a1"
+description = "Temporal.io Python SDK samples using Trio async runtime"
+authors = [{ name = "Temporal Technologies Inc", email = "sdk@temporal.io" }]
+requires-python = ">=3.10"
+readme = "README.md"
+license = "MIT"
+dependencies = [
+    "temporalio>=1.21.1,<2",
+    # Local development version of temporalio-trio
+    # The Rust bridge (temporalio_trio_bridge) must be built first:
+    #   cd ../python-trio-sdk/temporalio_trio_bridge && maturin develop --release
+    "temporalio-trio",
+]
+
+[tool.uv.sources]
+temporalio-trio = { path = "../python-trio-sdk" }
+
+[project.urls]
+Homepage = "https://github.com/mfateev/samples-python-trio"
+Repository = "https://github.com/mfateev/samples-python-trio"
+
+[dependency-groups]
+dev = [
+    "ruff>=0.5.0,<0.6",
+    "mypy>=1.4.1,<2",
+    "pytest>=7.1.2,<8",
+    "pytest-trio>=0.8.0",
+    "pyright>=1.1.394",
+    "poethepoet>=0.36.0",
+]
+
+[tool.hatch.metadata]
+allow-direct-references = true
+
+[tool.hatch.build.targets.wheel]
+packages = ["hello"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.poe.tasks]
+format = [
+    { cmd = "uv run ruff check --select I --fix" },
+    { cmd = "uv run ruff format" },
+]
+lint = [
+    { cmd = "uv run ruff check --select I" },
+    { cmd = "uv run ruff format --check" },
+    { ref = "lint-types" },
+]
+lint-types = "uv run mypy --check-untyped-defs --namespace-packages ."
+test = "uv run pytest"
+
+[tool.pytest.ini_options]
+trio_mode = true
+log_cli = true
+log_cli_level = "INFO"
+log_cli_format = "%(asctime)s [%(levelname)8s] %(message)s (%(filename)s:%(lineno)s)"
+
+[tool.ruff]
+target-version = "py310"
+
+[tool.mypy]
+ignore_missing_imports = true
+namespace_packages = true
